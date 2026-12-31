@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "@/lib/form";
+import { Token } from "./Token";
 
 type Props = {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
@@ -39,6 +40,7 @@ export function ActionForm({ action, submit, children, className = "form", confi
       {children}
       {state.error && <p className="notice notice-error" role="alert">{state.error}</p>}
       {state.ok && <p className="notice" role="status">{state.ok}</p>}
+      {state.token && <Token key={state.token} token={state.token} />}
       <button type="submit" className={danger ? "button button-danger" : "button"} disabled={pending}>
         {pending ? "送信中" : submit}
       </button>
