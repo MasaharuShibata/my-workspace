@@ -38,6 +38,7 @@
 
 4. 「Deploy」を押す
 5. プロジェクトの「Domains」に出ているURL(`https://〜.vercel.app`)を控える。以下では「**アプリのURL**」と呼ぶ
+   - この環境では`https://yarikuri-mu.vercel.app`。`yarikuri.vercel.app`は無関係の他人のサイトなので、ログイン情報を入れない
    - ハッシュ(ランダムな文字列)入りのURLは、Vercelへのログインが必要なため使えない
 
 ## 3. アプリをホーム画面に置く
