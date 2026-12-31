@@ -149,6 +149,32 @@ security invoker
 set search_path = ''
 as $$ select public.build_inputs(auth.uid()) $$;
 
+-- 毎月の収入・固定費を今月から変更する。先月までの額は履歴として残す。
+create function change_recurring(p_id uuid, p_name text, p_amount integer)
+returns boolean
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_first date := date_trunc('month', now() at time zone 'Asia/Tokyo')::date;
+  v_item public.recurring_items;
+begin
+  select * into v_item from public.recurring_items
+  where id = p_id and to_month is null for update;
+  if not found then return false; end if;
+
+  if v_item.from_month >= v_first then
+    update public.recurring_items set name = p_name, amount = p_amount where id = p_id;
+  else
+    update public.recurring_items set to_month = (v_first - interval '1 month')::date where id = p_id;
+    insert into public.recurring_items (type, name, amount, from_month)
+    values (v_item.type, p_name, p_amount, v_first);
+  end if;
+  return true;
+end;
+$$;
+
 -- ================================
 -- 鍵で使う関数(ウィジェット・ショートカット用)
 -- ================================
@@ -227,10 +253,10 @@ end;
 $$;
 
 revoke execute on function
-  build_inputs(uuid), overview_inputs(), token_owner(text, text),
+  build_inputs(uuid), overview_inputs(), change_recurring(uuid, text, integer), token_owner(text, text),
   widget_inputs(text), shortcut_categories(text), shortcut_add(text, text, integer, text)
 from public, anon, authenticated;
-grant execute on function build_inputs(uuid), overview_inputs() to authenticated;
+grant execute on function build_inputs(uuid), overview_inputs(), change_recurring(uuid, text, integer) to authenticated;
 grant execute on function
   widget_inputs(text), shortcut_categories(text), shortcut_add(text, text, integer, text)
 to anon;

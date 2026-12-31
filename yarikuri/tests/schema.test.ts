@@ -126,3 +126,18 @@ test("カテゴリを隠しても記録は残り、選択肢から消える", as
   expect(await one(null, "shortcut_categories('s-key')")).toEqual([]);
   expect(await one(null, "shortcut_add('s-key', '食費', 1, null)")).toEqual({ ok: false, reason: "category" });
 });
+test("固定費の変更は今月から効き、先月までの額は残る", async () => {
+  const prev = addMonths(month, -1);
+  await as(A, "insert into recurring_items (id, type, name, amount, from_month) values ('30000000-0000-0000-0000-000000000001', 'fixed', '通信費', 5000, $1)", [prev]);
+  const change = "change_recurring('30000000-0000-0000-0000-000000000001', '通信費', 4000)";
+  expect(await one(B, change)).toBe(false);
+  expect(await one(A, change)).toBe(true);
+  const { rows } = await as<any>(A, "select amount, from_month::text f, to_month::text t from recurring_items where name = '通信費' order by from_month");
+  expect(rows).toEqual([{ amount: 5000, f: prev, t: prev }, { amount: 4000, f: month, t: null }]);
+  // 今月始まりの行は、その場で書き換える
+  const id = (await as<any>(A, "select id from recurring_items where name = '通信費' and to_month is null")).rows[0].id;
+  expect(await one(A, "change_recurring($1::uuid, '通信費', 3000)", [id])).toBe(true);
+  expect((await as(A, "select * from recurring_items where name = '通信費'")).rows.length).toBe(2);
+  expect(await one(A, "overview_inputs()")).toMatchObject({ fixed: 83000 });
+  await expect(one(null, change)).rejects.toThrow(/permission denied/);
+});
