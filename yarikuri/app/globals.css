@@ -60,7 +60,8 @@ main { max-width: 34rem; margin: 0 auto; padding-bottom: calc(6.5rem + env(safe-
 .budget th:first-child { padding-left: 1.25rem; text-align: left; }
 .budget td:last-child, .budget thead th:last-child { padding-right: 1.25rem; }
 .budget thead th { padding-block: .5rem; font-size: .8125rem; font-weight: 400; color: var(--ink-soft); }
-.budget .used { font-size: .875rem; }
+.budget td.used { font-size: .875rem; line-height: 1.4; white-space: normal; }
+.budget .used span { display: inline-block; white-space: nowrap; }
 .budget .left { font-size: 1.375rem; font-weight: 700; }
 .over { color: var(--over); }
 

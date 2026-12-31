@@ -15,7 +15,7 @@ export function BudgetTable({ budget }: { budget: Budget }) {
           return (
             <tr key={key}>
               <th scope="row">{label}</th>
-              <td className="used">{l.spent.toLocaleString("ja-JP")} / {yen(l.budget)}</td>
+              <td className="used"><span>{l.spent.toLocaleString("ja-JP")}</span> <span>/ {yen(l.budget)}</span></td>
               <td className={l.remaining < 0 ? "left over" : "left"}>{yen(l.remaining)}</td>
             </tr>
           );
