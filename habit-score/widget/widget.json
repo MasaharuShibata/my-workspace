@@ -1,0 +1,25 @@
+{"skill": "97be1c24.02ffefda", "harness": "1.1", 
+  "name": "習慣スコア",
+  "prompt": "習慣化ウィジェット。スコアを積み重ねる形で、数値でやる気が出るもの。RPG要素は不要。目標の日付とタイトル、やることの内容と頻度を登録し、目標までの日数・継続日数・継続割合を、色や図で直感的に表示。今日のTODOをウィジェット上でチェックでき、チェック時にちょっとしたアニメーション。",
+  "look": {
+    "level": 3,
+    "style": "Day tiles",
+    "idea": "How far the score has climbed",
+    "hero": "the score, over a row of day tiles",
+    "archetype": "dots",
+    "palette": "cobalt, white, lime; lime when all is done",
+    "type": "rounded, score bold"
+  },
+  "hosts": [],
+  "location": false,
+  "input": true,
+  "settings": [],
+  "connector": null,
+  "updates": [
+    {
+      "kind": "clock",
+      "origin": "inferred",
+      "every": 1440
+    }
+  ]
+}

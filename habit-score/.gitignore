@@ -1,0 +1,8 @@
+# ウィジェットの検査ツールが作るファイル
+widget/*.svg
+widget/kept/
+widget/start.js
+widget/look.json
+widget/index.html
+widget/preview.json
+widget/.rounds.json
