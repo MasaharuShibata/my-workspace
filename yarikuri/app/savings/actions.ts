@@ -41,8 +41,8 @@ export async function addDeposit(_prev: FormState, fd: FormData): Promise<FormSt
   const supabase = await createClient();
   const { error } = await supabase
     .from("savings_deposits")
-    .insert({ amount: out ? -amount.value : amount.value, deposited_on, ...clientId(fd) });
-  if (error && error.code !== "23505") return { error: SAVE_ERROR };
+    .upsert({ amount: out ? -amount.value : amount.value, deposited_on, ...clientId(fd) }, { onConflict: "user_id,client_id" });
+  if (error) return { error: SAVE_ERROR };
   revalidatePath("/", "layout");
   return { ok: `${yen(amount.value)}の${out ? "取り崩し" : "入金"}を記録しました` };
 }

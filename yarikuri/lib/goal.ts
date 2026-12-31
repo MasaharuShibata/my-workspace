@@ -11,9 +11,9 @@ export type Pace = "sunny" | "cloudy" | "rainy";
 
 const monthIndex = (d: string) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
 
-/** 期限までに目標へ届くために、今月取り分ける額 */
+/** 期限までに目標へ届くために、今月取り分ける額。期限の月は、期限を過ぎても月末まで取り分けたままにする。 */
 export function calcMonthlySaving(g: Goal | null, savedAtMonthStart: number, today: string): number {
-  if (!g || today > g.deadline) return 0;
+  if (!g || monthIndex(today) > monthIndex(g.deadline)) return 0;
   const rest = g.target - savedAtMonthStart;
   if (rest <= 0) return 0;
   return Math.ceil(rest / (monthIndex(g.deadline) - monthIndex(today) + 1));

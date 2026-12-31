@@ -9,10 +9,11 @@ import { deleteEntry, updateEntry } from "../actions";
 export default async function EditEntryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: entry }, categories] = await Promise.all([
+  const [{ data: entry, error }, categories] = await Promise.all([
     supabase.from("entries").select("id, type, category_id, amount, name, occurred_on").eq("id", id).maybeSingle(),
     loadCategories(supabase),
   ]);
+  if (error && error.code !== "22P02") throw error; // 22P02: IDの形が正しくない
   if (!entry) notFound();
   return (
     <main>

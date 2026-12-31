@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { FormState } from "@/lib/form";
 import { Token } from "./Token";
 
@@ -17,7 +18,17 @@ type Props = {
 };
 
 export function ActionForm({ action, submit, children, className = "form", confirmText, danger, resetOnSuccess }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(async (prev: FormState, fd: FormData): Promise<FormState> => {
+    try {
+      return await action(prev, fd);
+    } catch (e) {
+      unstable_rethrow(e); // 画面の移動もここを通るので、そのまま進ませる
+      return { error: "送信できませんでした。通信状況を確認して、もう一度押してください。続くときは、ログインし直してください" };
+    }
+  }, {});
+  // 画面の準備が終わる前に押されても、ブラウザ標準の送信をさせない
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const ref = useRef<HTMLFormElement>(null);
 
   // 画面を開くたび・登録が済むたびに新しい番号を振り、連打による二重登録だけを防ぐ
@@ -36,12 +47,12 @@ export function ActionForm({ action, submit, children, className = "form", confi
   }
 
   return (
-    <form ref={ref} className={className} onSubmit={onSubmit}>
+    <form ref={ref} className={className} method="post" onSubmit={onSubmit}>
       {children}
       {state.error && <p className="notice notice-error" role="alert">{state.error}</p>}
       {state.ok && <p className="notice" role="status">{state.ok}</p>}
       {state.token && <Token key={state.token} token={state.token} />}
-      <button type="submit" className={danger ? "button button-danger" : "button"} disabled={pending}>
+      <button type="submit" className={danger ? "button button-danger" : "button"} disabled={pending || !ready}>
         {pending ? "送信中" : submit}
       </button>
     </form>

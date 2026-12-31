@@ -13,6 +13,12 @@ test("毎月の貯金額", () => {
   expect(calcMonthlySaving(goal, 0, "2028-03-01")).toBe(0);
   expect(calcMonthlySaving(goal, 0, "2028-02-29")).toBe(300000);
 });
+test("期限が月の途中でも、その月の終わりまで貯金分を取り分けておく", () => {
+  const goal = g({ target: 300000, deadline: "2027-12-15" });
+  expect(calcMonthlySaving(goal, 250000, "2027-12-15")).toBe(50000);
+  expect(calcMonthlySaving(goal, 250000, "2027-12-16")).toBe(50000);
+  expect(calcMonthlySaving(goal, 250000, "2028-01-01")).toBe(0);
+});
 test.each([
   [180000, "sunny"], [179999, "cloudy"], [144000, "cloudy"], [143999, "rainy"], [364000, "sunny"],
 ])("ペース: %d円は%s", (saved, pace) => {

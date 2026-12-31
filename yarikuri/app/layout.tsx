@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { BIZ_UDPGothic } from "next/font/google";
+import { RefreshOnResume } from "@/components/RefreshOnResume";
 import { TabBar } from "@/components/TabBar";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <TabBar />
+        <RefreshOnResume />
       </body>
     </html>
   );

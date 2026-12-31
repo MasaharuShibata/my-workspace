@@ -34,7 +34,7 @@ export function buildOverview(i: OverviewInputs): Overview {
       daysLabel: daysLeftLabel(goal, saved, today),
       target: goal.target,
       saved,
-      percent: Math.min(100, Math.max(0, Math.floor((saved / goal.target) * 100))),
+      percent: Math.min(100, Math.max(0, Math.floor((saved * 100) / goal.target))),
       pace: calcPace(goal, saved, today),
     },
     budget: calcBudget({

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
 import { yen } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "../login/actions";
+import { signOut, signOutEverywhere } from "../login/actions";
 import { addRecurring, changeRecurring, endRecurring } from "./actions";
 
 const SECTIONS = [
@@ -60,7 +60,10 @@ export default async function SettingsPage() {
           <li><Link className="row" href="/settings/keys">ウィジェットとショートカットの鍵</Link></li>
         </ul>
       </section>
-      <form action={signOut} className="page-body form"><button className="button button-danger">ログアウト</button></form>
+      <div className="page-body form">
+        <form action={signOut} className="form"><button className="button button-danger">ログアウト</button></form>
+        <ActionForm action={signOutEverywhere} submit="すべての端末からログアウト" danger confirmText="すべての端末からログアウトしますか?iPhoneをなくしたときなどに使います。" />
+      </div>
     </main>
   );
 }

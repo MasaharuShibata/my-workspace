@@ -26,6 +26,7 @@ test("開始日より前の入金は、前の目標のものなので数えな�
 test("達成度は0から100の整数", () => {
   const pct = (amount: number) => buildOverview(inputs({ goal, deposits: [{ date: "2027-10-01", amount }] })).goal!.percent;
   expect(pct(199999)).toBe(99);
+  expect(buildOverview(inputs({ goal: { ...goal, startAmount: 87000 } })).goal!.percent).toBe(29);
   expect(pct(900000)).toBe(100);
   expect(pct(-200000)).toBe(0);
 });

@@ -1,4 +1,5 @@
 import { ActionForm } from "@/components/ActionForm";
+import { DateField } from "@/components/DateField";
 import { GoalHeader } from "@/components/GoalHeader";
 import { monthStart, todayJst } from "@/lib/date";
 import { yen } from "@/lib/form";
@@ -66,7 +67,7 @@ export default async function SavingsPage() {
             </div>
           </fieldset>
           <label className="field field-amount"><span>金額(円)</span><input name="amount" inputMode="numeric" required autoComplete="off" /></label>
-          <label className="field"><span>日付</span><input name="deposited_on" type="date" required max={today} defaultValue={today} /></label>
+          <DateField name="deposited_on" today={today} past />
         </ActionForm>
       </section>
       {deposits.data.length > 0 && (

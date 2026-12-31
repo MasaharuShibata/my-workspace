@@ -117,6 +117,10 @@ test("他人のカテゴリや種別の違うカテゴリでは記録できな�
   await expect(as(B, sql, ["expense", today])).rejects.toThrow(/foreign key/);
   await expect(as(A, sql, ["income", today])).rejects.toThrow(/foreign key/);
 });
+test("同じclient_idで送り直すと、増えずに最後の内容へ更新される", async () => {
+  await as(A, "insert into entries (category_id, type, amount, occurred_on, client_id) values ('10000000-0000-0000-0000-000000000001', 'expense', 580, $1, '20000000-0000-0000-0000-000000000001') on conflict (user_id, client_id) do update set amount = excluded.amount", [today]);
+  expect((await as<any>(A, "select amount from entries where type = 'expense'")).rows).toEqual([{ amount: 580 }]);
+});
 test("同じclient_idの2回目の追加は断る", async () => {
   await expect(as(A, "insert into entries (category_id, type, amount, occurred_on, client_id) values ('10000000-0000-0000-0000-000000000001', 'expense', 850, $1, '20000000-0000-0000-0000-000000000001')", [today])).rejects.toThrow(/unique/);
 });

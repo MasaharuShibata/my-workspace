@@ -27,3 +27,11 @@ export async function signOut() {
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }
+
+/** iPhoneをなくしたときなどに、すべての端末のログインを切る */
+export async function signOutEverywhere(_prev: FormState, _fd: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  if (error) return { error: "ログアウトできませんでした。通信状況を確認して、もう一度お試しください" };
+  redirect("/login");
+}

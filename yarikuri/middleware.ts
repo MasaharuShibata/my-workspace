@@ -1,4 +1,5 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/routes";
 import { cookieOptions } from "@/lib/supabase/cookie-options";
@@ -23,8 +24,10 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getUser();
-  if (data.user) return response;
+  const { data, error } = await supabase.auth.getUser();
+  // Supabaseにつながらないだけなら、ログアウト扱いにせず画面側のエラー表示に任せる。
+  // データはRLSで守られているので、ここを通しても中身は読めない。
+  if (data.user || isAuthRetryableFetchError(error)) return response;
 
   const url = request.nextUrl.clone();
   url.pathname = "/login";

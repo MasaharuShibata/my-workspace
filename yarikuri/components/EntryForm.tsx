@@ -5,6 +5,7 @@ import type { Category } from "@/lib/categories";
 import type { EntryType } from "@/lib/entry";
 import type { FormState } from "@/lib/form";
 import { ActionForm } from "./ActionForm";
+import { DateField } from "./DateField";
 
 type Props = {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
@@ -52,10 +53,7 @@ export function EntryForm({ action, submit, categories, today, entry }: Props) {
         <span>名称(なくてもOK)</span>
         <input name="name" maxLength={100} autoComplete="off" defaultValue={entry?.name ?? ""} />
       </label>
-      <label className="field">
-        <span>日付</span>
-        <input name="occurred_on" type="date" required defaultValue={entry?.occurred_on ?? today} />
-      </label>
+      <DateField name="occurred_on" today={today} initial={entry?.occurred_on} />
     </ActionForm>
   );
 }

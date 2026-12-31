@@ -6,15 +6,13 @@ import { parseEntryForm } from "@/lib/entry";
 import { SAVE_ERROR, text, type FormState } from "@/lib/form";
 import { createClient } from "@/lib/supabase/server";
 
-const UNIQUE_VIOLATION = "23505";
-
 export async function addEntry(_prev: FormState, fd: FormData): Promise<FormState> {
   const entry = parseEntryForm(fd);
   if (!entry.ok) return { error: entry.message };
   const supabase = await createClient();
-  const { error } = await supabase.from("entries").insert(entry.value);
-  // 同じ入力がすでに届いている(連打・再送)なら、記録済みとして扱う
-  if (error && error.code !== UNIQUE_VIOLATION) return { error: SAVE_ERROR };
+  const { error } = await supabase.from("entries").upsert(entry.value, { onConflict: "user_id,client_id" });
+  // 連打や再送で同じ番号が届いたら、増やさずに最後の内容へ更新する
+  if (error) return { error: SAVE_ERROR };
   revalidatePath("/", "layout");
   redirect("/");
 }
